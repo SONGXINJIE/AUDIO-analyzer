@@ -1,0 +1,11 @@
+# 感知五维 profile：响度动态、节奏节拍、音高调性、音质噪声、立体声空间
+inherit: default.yaml
+
+profile: perceptual
+description: "感知五维分析（响度 / 节奏 / 调性 / 音质 / 立体声）"
+
+plugins:
+  enabled: [loudness, rhythm, tonality, quality, stereo]
+
+cache:
+  enabled: true

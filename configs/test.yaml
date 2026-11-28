@@ -1,15 +1,11 @@
-# Audio Analyzer 测试配置
-# 继承 default.yaml，禁用缓存和 GPU 确保测试确定性和可复现性
-
+# 测试 profile：继承默认配置，禁用缓存并固定单 worker
 inherit: default.yaml
 
 profile: test
-description: "测试配置（禁用缓存和 GPU，确保确定性）"
+description: "测试配置（禁用缓存，单 worker）"
 
 cache:
-  enabled: false            # 测试禁用缓存，避免跨用例污染
+  enabled: false
 
-backend:
-  device: cpu               # 强制 CPU，确保测试环境无关性
-  default_backend: cpu
-  gpu_enabled: false
+router:
+  max_workers: 1

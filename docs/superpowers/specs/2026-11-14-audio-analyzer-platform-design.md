@@ -1,7 +1,7 @@
 # 音频分析平台设计规格
 
 **日期**：2026-11-14
-**状态**：待用户复核
+**状态**：已确认，且已按规格实现（2026-11-28 同步文档）
 **项目根目录**：仓库根目录
 **方法**：brainstorming，经路线选择、插件分发、架构第 1 节、数据流第 2 节、错误处理与测试第 3/4 节共五轮确认
 **目标**：在清理后的最小骨架上，构建专业级、可扩展、纯 CPU 的音频分析平台
@@ -98,6 +98,8 @@
 ```text
 src/audio_analyzer/
 ├── __init__.py          仅再导出 contracts 公共 API
+├── __main__.py          python -m audio_analyzer 入口
+├── composition.py       组合根：把内置插件注入 CLI
 ├── py.typed
 ├── contracts/          仅标准库
 │   ├── models.py        AudioSegment / AnalysisContext / FeatureResult / AnalysisResult
@@ -131,6 +133,8 @@ src/audio_analyzer/
 
 校验方式：pytest 中用标准库 `ast` 解析 import-graph 的契约测试，不引入 `import-linter` 等新依赖。
 
+`composition.py` 是组合根，不属于四层白名单；它负责把 `plugins` 注入 `adapters`，是唯一允许同时 import 两者的位置。这样 `adapters` 仍不 import 具体插件，满足上表约束。
+
 ### 4.4 契约版本化与可分发预留
 
 `CONTRACT_VERSION = 1`（整数主版本）。`PluginMeta` 为冻结 dataclass，字段：`name`、`version`、`contract_version`、`provides`、`requires`。注册时校验 `contract_version == CONTRACT_VERSION`，不匹配即拒绝注册，并给出包含插件名与实际 / 期望双版本的可诊断错误。
@@ -148,7 +152,7 @@ src/audio_analyzer/
 | 模型 | 字段 |
 |---|---|
 | `AudioSegment` | `samples`（只读数组视图）、`sample_rate: int`、`channels: int`、`duration_s: float`、`source_hash: str` |
-| `AnalysisContext` | `segment`、`preprocessed`（只读）、`params`、`profile` |
+| `AnalysisContext` | `segment`、`preprocessed`（只读）、`params`、`profile`、`memo`（按次分析派生缓存）、`feature_names`（本次请求实际启用的特征名） |
 | `FeatureResult` | `name`、`plugin_version`、`value`、`unit`、`confidence`、`diagnostics`、`status`（`ok` / `degraded`） |
 | `AnalysisResult` | `source`、`profile`、`contract_version`、`features: dict[str, FeatureResult]`、`timings`、`warnings`、`schema_version` |
 
@@ -225,13 +229,13 @@ src/audio_analyzer/
 
 ## 9. 配置与工具链变更
 
-1. `[project.scripts]` 改为 `audio-analyzer = "audio_analyzer.adapters.cli:main"`。
+1. `[project.scripts]` 改为 `audio-analyzer = "audio_analyzer.composition:main"`。入口放在组合根而非 `adapters.cli`，以避免适配层直接 import `plugins`；组合根把内置插件注入 CLI。
 2. `[tool.pytest.ini_options] testpaths=["tests"]`：在 `tests/` 建立之前需临时移除该配置或豁免对应警告，否则 `filterwarnings=["error"]` 会让 pytest 无法启动（见 2.3）；测试目录建立后恢复。
-3. 删除 `[tool.ruff] extend-exclude = ["scripts"]`。
-4. 删除 mypy 中 `audio_analyzer.backend.cuda` 与 `audio_analyzer.backend._numba_kernels` 两条 override；保留对实际使用的第三方库的 `ignore_missing_imports`。
-5. 删除 `[project.optional-dependencies].gpu`（`cupy-cuda11x`）；`uv.lock` 在下次 `uv lock` 时同步。
+3. 已删除 `[tool.ruff] extend-exclude = ["scripts"]`。
+4. 已删除 mypy 中 `audio_analyzer.backend.cuda` 与 `audio_analyzer.backend._numba_kernels` 两条 override；保留对实际使用的第三方库的 `ignore_missing_imports`。
+5. 已删除 `[project.optional-dependencies].gpu`（`cupy-cuda11x`）并重新生成 `uv.lock`。
 6. **保留** `numba` / `llvmlite` 显式声明：实测 `librosa 0.11` 硬依赖 `numba>=0.51.0`，移除会破坏依赖解析（见 1.2 第 2 条）。
-7. `configs/*.yaml`：`features.enabled` 改为 `plugins.enabled`（D-4）；profile 只声明启用的插件名，不再枚举特征实现。
+7. `configs/*.yaml`：已把 `features.enabled` 迁移为 `plugins.enabled`（D-4）；`default / fast / accurate / dev / prod / test` 使用目标 schema，`gpu.yaml` 已删除。
 8. `README.md` / `CONTEXT.md`：同步为纯 CPU 平台描述，移除 v5.8.0 全功能描述与 CUDA / CuPy / GTX 950 / TDR 等已失效的硬约束。
 
 ---
@@ -239,7 +243,7 @@ src/audio_analyzer/
 ## 10. 已知风险
 
 1. 目录无 git 仓库、无备份；本规格无法按 brainstorming 流程提交 commit，且后续所有改动不可回滚。
-2. 已删除审计文档中的工程教训仅部分可恢复；本规格显式继承 6 条不变量（内容寻址缓存、失败必留痕、profile 白名单、错误信息截断、禁用 pickle、共享上下文只读），其余若有遗漏只能在金标语料回归阶段发现。
+2. 已删除审计文档中的工程教训仅部分可恢复；本规格显式继承 6 条不变量（内容寻址缓存、失败必留痕、profile 白名单、错误信息截断、禁用 pickle、共享上下文输入只读；`AnalysisContext.memo` 为按次分析的派生缓存），其余若有遗漏只能在金标语料回归阶段发现。
 3. `audio-test/` 596 MB 是唯一不可再生的用户资产，金标基线必须只读使用，不得被任何测试写入或覆写。
 4. `librosa` 在 cache miss 路径会发 `ComplexWarning`；`filterwarnings=["error"]` 下必须保留现有豁免，否则测试误报。
 5. 契约层不用 Pydantic（D-5）失去运行时类型校验，`FeatureResult.value` 的类型与有限值约束只能靠契约测试保障。

@@ -71,9 +71,8 @@ uv run mypy src
 uv run pytest -q
 ```
 
-> 当前状态：业务实现尚未开始，`tests/` 目录为空。pytest 会因
-> `pyproject.toml` 的 `testpaths` 与 `filterwarnings = ["error"]` 组合在配置解析阶段报错，
-> 这是设计规格登记的 P0 前置修复项。CI 在 `tests/**/*.py` 存在前自动跳过 pytest 步骤。
+> 当前状态：契约层、核心层、内置插件层（15 种格式、21 个频谱 / 时域特征 + 5 个感知维度、5 种报告器）、CLI（批量 / 目录输入、文件级并发、多格式输出、两级缓存、插件参数化、硬超时隔离）、profile 配置加载器与 26 特征金标语料基线已实现，`tests/` 包含 754 个用例（1 个金标 `slow` 用例默认跳过）；pytest 可正常执行。
+> 下一步重点是 CQT / Tonnetz 等高级音高特征与 PDF / Excel 报告。
 
 ## 6. 设计变更
 

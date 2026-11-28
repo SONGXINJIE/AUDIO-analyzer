@@ -1,0 +1,11 @@
+# 全量 profile：21 个频谱/时域特征 + 5 个感知维度
+inherit: default.yaml
+
+profile: full
+description: "全量分析（26 个特征：频谱 + 感知五维）"
+
+plugins:
+  enabled: [rms, peak, zcr, crest_factor, spectral_centroid, rolloff, bandwidth, flatness, spectral_entropy, spectral_slope, spectral_decrease, spectral_crest, spectral_skewness, spectral_kurtosis, spectral_irregularity, spectral_brightness, spectral_flux, spectral_contrast, mfcc, chroma, octave_bands, loudness, rhythm, tonality, quality, stereo]
+
+cache:
+  enabled: true

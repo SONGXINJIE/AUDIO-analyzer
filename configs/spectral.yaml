@@ -1,0 +1,11 @@
+# 全量频谱 profile：继承默认配置，启用全部 21 个基础与扩展特征
+inherit: default.yaml
+
+profile: spectral
+description: "全量频谱分析（21 个基础与扩展特征）"
+
+plugins:
+  enabled: [rms, peak, zcr, crest_factor, spectral_centroid, rolloff, bandwidth, flatness, spectral_entropy, spectral_slope, spectral_decrease, spectral_crest, spectral_skewness, spectral_kurtosis, spectral_irregularity, spectral_brightness, spectral_flux, spectral_contrast, mfcc, chroma, octave_bands]
+
+cache:
+  enabled: true

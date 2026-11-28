@@ -1,8 +1,55 @@
-# Audio Analyzer — 包入口（最小骨架）
-# 业务实现已按清理要求移除，本文件仅保留版本标识。
+"""audio-analyzer — 纯 CPU、插件化的音频分析平台。
+
+包入口只再导出契约层公共 API 与版本号，不含任何业务逻辑。
+"""
 
 from __future__ import annotations
 
-__version__ = "5.8.0"
+from .contracts import (
+    CONTRACT_VERSION,
+    SCHEMA_VERSION,
+    AnalysisContext,
+    AnalysisResult,
+    AudioAnalyzerError,
+    AudioSegment,
+    BatchReporter,
+    Codec,
+    ConfigError,
+    ContractVersionError,
+    DecodeError,
+    DecodeLimits,
+    FeatureExtractor,
+    FeatureResult,
+    FeatureStatus,
+    JsonScalar,
+    JsonValue,
+    PluginError,
+    PluginMeta,
+    Reporter,
+)
 
-__all__ = ["__version__"]
+__version__ = "0.1.0"
+
+__all__ = [
+    "CONTRACT_VERSION",
+    "SCHEMA_VERSION",
+    "AnalysisContext",
+    "AnalysisResult",
+    "AudioAnalyzerError",
+    "AudioSegment",
+    "BatchReporter",
+    "Codec",
+    "ConfigError",
+    "ContractVersionError",
+    "DecodeError",
+    "DecodeLimits",
+    "FeatureExtractor",
+    "FeatureResult",
+    "FeatureStatus",
+    "JsonScalar",
+    "JsonValue",
+    "PluginError",
+    "PluginMeta",
+    "Reporter",
+    "__version__",
+]
